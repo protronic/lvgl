@@ -78,6 +78,7 @@ typedef struct {
 
 void lv_eve_save_context(void);
 void lv_eve_restore_context(void);
+void lv_eve_start_frame(void);
 void lv_eve_scissor(uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2);
 void lv_eve_primitive(uint8_t context);
 void lv_eve_color(lv_color_t color);

@@ -258,6 +258,7 @@ static void render_start_cb(lv_event_t * e)
     EVE_start_cmd_burst();
 
     EVE_cmd_dl_burst(CMD_DLSTART); /* start the display list */
+    lv_eve_start_frame();          /* the new list starts without the state of the previous one */
     EVE_cmd_dl_burst(DL_CLEAR_COLOR_RGB | 0x000000);
     EVE_cmd_dl_burst(DL_CLEAR | CLR_COL | CLR_STN | CLR_TAG);
     EVE_cmd_dl_burst(VERTEX_FORMAT(0));

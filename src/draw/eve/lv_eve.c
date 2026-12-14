@@ -75,6 +75,26 @@ void lv_eve_restore_context(void)
 {
     EVE_cmd_dl_burst(DL_RESTORE_CONTEXT);
     ct = ct_temp;
+    /* RESTORE_CONTEXT does not bring back the primitive that was active when the context was
+     * saved, so whatever is drawn next has to begin a primitive of its own. Without this the
+     * caches below would skip the BEGIN and a fill would be drawn as a bitmap. */
+    ct.primitive = LV_EVE_PRIMITIVE_ZERO_VALUE;
+}
+
+void lv_eve_start_frame(void)
+{
+    /* CMD_DLSTART begins a new display list. The co-processor starts it without a primitive and
+     * without the bitmap state of the previous list, so the caches must not skip these commands. */
+    ct.primitive = LV_EVE_PRIMITIVE_ZERO_VALUE;
+    st.bitmap_source = 0;
+    st.bitmap_size = 0;
+    st.bitmap_size_h = 0;
+    st.bitmap_layout = 0;
+    st.bitmap_layout_h = 0;
+    scissor_x1 = 0;
+    scissor_y1 = 0;
+    scissor_x2 = 0;
+    scissor_y2 = 0;
 }
 
 
