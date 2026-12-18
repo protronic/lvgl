@@ -116,6 +116,16 @@ void lv_sdl_window_set_size(lv_display_t * disp, int32_t hor_res, int32_t ver_re
     SDL_SetWindowSize(dsc->window, hor_res, ver_res);
 }
 
+void lv_sdl_window_set_window_size(lv_display_t * disp, int32_t hor_res, int32_t ver_res)
+{
+    LV_CHECK_ARG(disp != NULL, return);
+    lv_sdl_window_t * dsc = lv_display_get_driver_data(disp);
+    LV_CHECK_ARG_MSG(dsc != NULL, return, "Invalid display");
+    /* keep the resolution of the display: the image is stretched to the window instead of laid out again */
+    dsc->keep_resolution = 1;
+    SDL_SetWindowSize(dsc->window, hor_res, ver_res);
+}
+
 void lv_sdl_window_set_zoom(lv_display_t * disp, float zoom)
 {
     LV_CHECK_ARG(disp != NULL, return);
@@ -257,6 +267,11 @@ static void sdl_event_handler(lv_timer_t * t)
                     lv_sdl_backend_ops.redraw(disp);
                     break;
                 case SDL_WINDOWEVENT_RESIZED:
+                    if(dsc->keep_resolution) {
+                        /* the window is stretched against the display on purpose: keep the resolution */
+                        lv_sdl_backend_ops.redraw(disp);
+                        break;
+                    }
                     dsc->ignore_size_chg = 1;
                     int32_t hres = (int32_t)((float)(event.window.data1) / dsc->zoom);
                     int32_t vres = (int32_t)((float)(event.window.data2) / dsc->zoom);
@@ -329,7 +344,7 @@ static void res_chg_event_cb(lv_event_t * e)
     }
 
     lv_sdl_window_t * dsc = lv_display_get_driver_data(disp);
-    if(!dsc->ignore_size_chg) {
+    if(!dsc->ignore_size_chg && !dsc->keep_resolution) {
         SDL_SetWindowSize(dsc->window,
                           lv_sdl_window_get_horizontal_resolution(disp),
                           lv_sdl_window_get_vertical_resolution(disp));

@@ -55,6 +55,18 @@ void lv_sdl_window_set_resizeable(lv_display_t * disp, bool value);
 void lv_sdl_window_set_size(lv_display_t * disp, int32_t hor_res, int32_t ver_res);
 
 /**
+ * Set the size of the window without changing the resolution of the display. The rendered image is
+ * stretched to the window, so a window that is wider than the display shows the image stretched
+ * horizontally — the pixel aspect ratio of a display whose pixels are not square. While this is set,
+ * neither a resize of the window nor a change of the resolution syncs the other one; the mouse
+ * coordinates are scaled from window pixels to display pixels.
+ * @param disp      pointer to an SDL display
+ * @param hor_res   the new width of the window in pixels
+ * @param ver_res   the new height of the window in pixels
+ */
+void lv_sdl_window_set_window_size(lv_display_t * disp, int32_t hor_res, int32_t ver_res);
+
+/**
  * Set the zoom factor of the window
  * @param disp      pointer to an SDL display
  * @param zoom      the new zoom factor

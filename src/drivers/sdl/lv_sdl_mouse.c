@@ -95,6 +95,25 @@ static void release_indev_cb(lv_event_t * e)
     }
 }
 
+/**
+ * Window pixels per display pixel. A window that is stretched against the resolution of the display
+ * (lv_sdl_window_set_window_size) delivers its coordinates in window pixels, so they are scaled back to
+ * display pixels here. 1 when the window has the size of the display.
+ */
+static void window_to_display_scale(lv_display_t * disp, float * scale_x, float * scale_y)
+{
+    lv_sdl_window_t * dsc = lv_display_get_driver_data(disp);
+    int w = 0;
+    int h = 0;
+    if(dsc != NULL && dsc->window != NULL) {
+        SDL_GetWindowSize(dsc->window, &w, &h);
+    }
+    const int32_t hor_res = lv_display_get_horizontal_resolution(disp);
+    const int32_t ver_res = lv_display_get_vertical_resolution(disp);
+    *scale_x = (w > 0) ? (float)hor_res / (float)w : 1.0f;
+    *scale_y = (h > 0) ? (float)ver_res / (float)h : 1.0f;
+}
+
 void lv_sdl_mouse_handler(SDL_Event * event)
 {
     uint32_t win_id = UINT32_MAX;
@@ -145,6 +164,9 @@ void lv_sdl_mouse_handler(SDL_Event * event)
     int32_t hor_res = lv_display_get_horizontal_resolution(disp);
     int32_t ver_res = lv_display_get_vertical_resolution(disp);
     float zoom = lv_sdl_window_get_zoom(disp);
+    float scale_x = 1.0f;
+    float scale_y = 1.0f;
+    window_to_display_scale(disp, &scale_x, &scale_y);
 
     switch(event->type) {
         case SDL_WINDOWEVENT:
@@ -162,13 +184,13 @@ void lv_sdl_mouse_handler(SDL_Event * event)
         case SDL_MOUSEBUTTONDOWN:
             if(event->button.button == SDL_BUTTON_LEFT) {
                 indev_dev->left_button_down = true;
-                indev_dev->last_x = (int16_t)((float)(event->motion.x) / zoom);
-                indev_dev->last_y = (int16_t)((float)(event->motion.y) / zoom);
+                indev_dev->last_x = (int16_t)((float)(event->motion.x) * scale_x / zoom);
+                indev_dev->last_y = (int16_t)((float)(event->motion.y) * scale_y / zoom);
             }
             break;
         case SDL_MOUSEMOTION:
-            indev_dev->last_x = (int16_t)((float)(event->motion.x) / zoom);
-            indev_dev->last_y = (int16_t)((float)(event->motion.y) / zoom);
+            indev_dev->last_x = (int16_t)((float)(event->motion.x) * scale_x / zoom);
+            indev_dev->last_y = (int16_t)((float)(event->motion.y) * scale_y / zoom);
             break;
 
         case SDL_FINGERUP:

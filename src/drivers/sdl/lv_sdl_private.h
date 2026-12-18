@@ -36,6 +36,7 @@ typedef struct {
     SDL_Window * window;
     float zoom;
     uint8_t ignore_size_chg;
+    uint8_t keep_resolution; /* 1: the window may be larger than the display, the image is stretched to it */
 } lv_sdl_window_t;
 
 void lv_sdl_backend_set_display_data(lv_display_t * display, void * backend_display_data);
